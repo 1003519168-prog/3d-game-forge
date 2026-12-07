@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Game Forge — Web + GitHub EXE/APK Builder</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-2: #1a2130;
+      --panel-3: #222b3e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: #283247;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card:last-child { margin-bottom: 0; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--panel-3);
+      color: var(--text);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 9px;
+      margin-bottom: 4px;
+    }
+    label:first-child { margin-top: 0; }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="range"],
+    input[type="color"],
+    select {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      padding: 8px 10px;
+    }
+    input[type="color"] {
+      height: 36px;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+    input[type="range"] {
+      padding: 4px 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .checks {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      transition: filter 0.12s ease;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.ghost {
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    button.ok { background: #16a34a; }
+    button.warn { background: #d97706; }
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #070a0f;
+    }
+    @media (max-width: 600px) {
+      .preview-stage { height: 340px; }
+    }
+    #gamePreview {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.busy { background: var(--warn); }
+    .dot.err { background: var(--err); }
+    .artifacts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .artifact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    #log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>3D Game Forge</h1>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="ghost" id="btnOpenTab">Open Live Tab</button>
+      <button type="button" class="ghost" id="btnExportHtml">Export index.html</button>
+      <button type="button" class="ok" id="btnPushBuild">Push &amp; Build EXE / APK</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT COLUMN -->
+    <div>
+      <section class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="gameTab">3D &amp; 2D GUI</button>
+          <button type="button" class="tab-btn" data-tab="ghTab">GitHub &amp; Exports</button>
+        </div>
+
+        <!-- TAB 1: GAME & GUI -->
+        <div class="tab-panel active" id="gameTab">
+          <label>Quick Presets</label>
+          <div class="presets">
+            <button type="button" class="chip" data-preset="neon">Neon Orbit</button>
+            <button type="button" class="chip" data-preset="lava">Magma Core</button>
+            <button type="button" class="chip" data-preset="mint">Cyber Mint</button>
+          </div>
+
+          <label for="titleInput">Game Title (2D HUD)</label>
+          <input id="titleInput" type="text" value="Neon Core Strike" />
+
+          <label for="subtitleInput">2D Prompt / Objective</label>
+          <input id="subtitleInput" type="text" value="Tap the moving 3D target to stack combos!" />
+
+          <div class="row">
+            <div>
+              <label for="shapeSelect">3D Target Shape</label>
+              <select id="shapeSelect">
+                <option value="octa">Octahedron</option>
+                <option value="box">Cube</option>
+                <option value="sphere">Sphere</option>
+                <option value="torus">Torus</option>
+                <option value="cone">Cone</option>
+              </select>
+            </div>
+            <div>
+              <label for="motionSelect">Target Motion</label>
+              <select id="motionSelect">
+                <option value="orbit">Orbit &amp; Bob</option>
+                <option value="spin">Spin in Place</option>
+                <option value="patrol">Side-to-Side</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="targetColor">3D Target Color</label>
+              <input id="targetColor" type="color" value="#38bdf8" />
+            </div>
+            <div>
+              <label for="accentColor">2D UI Accent</label>
+              <input id="accentColor" type="color" value="#3b82f6" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="bgColor">Scene / Sky Color</label>
+              <input id="bgColor" type="color" value="#0b1120" />
+            </div>
+            <div>
+              <label for="gridToggle">3D Floor Grid</label>
+              <select id="gridToggle">
+                <option value="on" selected>Enabled</option>
+                <option value="off">Hidden</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="speedRange">Speed: <span id="speedVal">1.6</span>x</label>
+          <input id="speedRange" type="range" min="0.2" max="4.0" step="0.1" value="1.6" />
+
+          <label for="camRange">Camera Distance: <span id="camVal">5.2</span></label>
+          <input id="camRange" type="range" min="3.0" max="10.0" step="0.2" value="5.2" />
+
+          <div class="row" style="margin-top: 12px;">
+            <button type="button" class="ghost" id="btnApply">Apply Preview</button>
+            <button type="button" id="btnRandomize">Randomize</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: GITHUB + EXE/APK TARGETS -->
+        <div class="tab-panel" id="ghTab">
+          <label for="ghOwner">GitHub Owner (Username / Org)</label>
+          <input id="ghOwner" type="text" placeholder="your-username" autocomplete="off" />
+
+          <label for="ghRepo">GitHub Repository Name</label>
+          <input id="ghRepo" type="text" placeholder="my-3d-game" autocomplete="off" />
+
+          <label for="ghBranch">Branch</label>
+          <input id="ghBranch" type="text" value="main" autocomplete="off" />
+
+          <label for="ghToken">GitHub Token (Contents R/W + Actions R)</label>
+          <input id="ghToken" type="password" placeholder="github_pat_... or ghp_..." autocomplete="off" />
+
+          <label>GitHub Actions Export Targets</label>
+          <div class="checks">
+            <label><input id="buildExe" type="checkbox" checked /> Windows (.exe)</label>
+            <label><input id="buildApk" type="checkbox" checked /> Android (.apk)</label>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:8px; color:var(--text); cursor:pointer; margin-top:10px;">
+            <input id="saveCreds" type="checkbox" checked /> Save settings in browser storage
+          </label>
+
+          <div class="row" style="margin-top: 12px;">
+            <button type="button" class="ok" id="btnPushTab">Push &amp; Build</button>
+            <button type="button" class="ghost" id="btnClearCreds">Clear Saved</button>
+          </div>
+
+          <div class="hint">
+            Pushes <code>game/index.html</code> and <code>.github/workflows/export-targets.yml</code>, then polls Actions and auto-downloads build ZIPs.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <h2>Live 3D + 2D HUD Preview</h2>
+          <span class="hint" style="margin:0;" id="configSummary">Octahedron &bull; Orbit &amp; Bob &bull; 1.6x</span>
+        </div>
+
+        <div class="preview-stage">
+          <iframe id="gamePreview" sandbox="allow-scripts"></iframe>
+        </div>
+
+        <div class="status-bar">
+          <div class="pill">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Idle</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="ghost" id="btnCheckRun" style="padding:6px 10px; font-size:0.78rem;">Check Run</button>
+            <button type="button" class="warn" id="btnAutoPoll" style="padding:6px 10px; font-size:0.78rem;">Auto-Poll: OFF</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>GitHub Artifacts (.exe / .apk)</h2>
+        </div>
+        <div id="artifactsList" class="artifacts">
+          <div class="hint">No artifacts fetched yet. Push a build or click "Check Run".</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Activity Log</h2>
+          <button type="button" class="ghost" id="btnClearLog" style="padding:4px 9px; font-size:0.75rem;">Clear</button>
+        </div>
+        <div id="log"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "game_forge_site_gh_v1";
+    const GH_API = "https://api.github.com";
+    const $ = (id) => document.getElementById(id);
+
+    const ui = {
+      title: $("titleInput"),
+      subtitle: $("subtitleInput"),
+      shape: $("shapeSelect"),
+      motion: $("motionSelect"),
+      targetColor: $("targetColor"),
+      accentColor: $("accentColor"),
+      bgColor: $("bgColor"),
+      gridToggle: $("gridToggle"),
+      speed: $("speedRange"),
+      speedVal: $("speedVal"),
+      cam: $("camRange"),
+      camVal: $("camVal"),
+      ghOwner: $("ghOwner"),
+      ghRepo: $("ghRepo"),
+      ghBranch: $("ghBranch"),
+      ghToken: $("ghToken"),
+      buildExe: $("buildExe"),
+      buildApk: $("buildApk"),
+      saveCreds: $("saveCreds"),
+      preview: $("gamePreview"),
+      statusDot: $("statusDot"),
+      statusText: $("statusText"),
+      configSummary: $("configSummary"),
+      artifactsList: $("artifactsList"),
+      log: $("log")
+    };
+
+    let autoPoll = false;
+    let pollTimer = null;
+    const fetchedIds = new Set();
+
+    function writeLog(msg) {
+      const ts = new Date().toLocaleTimeString();
+      ui.log.textContent += `[${ts}] ${msg}\n`;
+      ui.log.scrollTop = ui.log.scrollHeight;
+    }
+
+    function setStatus(state, msg) {
+      ui.statusDot.className = "dot" + (state ? ` ${state}` : "");
+      ui.statusText.textContent = msg;
+    }
+
+    function getGameConfig() {
+      return {
+        title: ui.title.value.trim() || "3D Game",
+        subtitle: ui.subtitle.value.trim() || "Tap the target!",
+        shape: ui.shape.value,
+        motion: ui.motion.value,
+        targetColor: ui.targetColor.value,
+        accentColor: ui.accentColor.value,
+        bgColor: ui.bgColor.value,
+        showGrid: ui.gridToggle.value === "on",
+        speed: parseFloat(ui.speed.value) || 1.6,
+        camDist: parseFloat(ui.cam.value) || 5.2,
+        buildExe: ui.buildExe.checked,
+        buildApk: ui.buildApk.checked
+      };
+    }
+
+    function syncLabels() {
+      ui.speedVal.textContent = (parseFloat(ui.speed.value) || 1.6).toFixed(1);
+      ui.camVal.textContent = (parseFloat(ui.cam.value) || 5.2).toFixed(1);
+      const cfg = getGameConfig();
+      const shapes = { octa: "Octahedron", box: "Cube", sphere: "Sphere", torus: "Torus", cone: "Cone" };
+      const motions = { orbit: "Orbit & Bob", spin: "Spin", patrol: "Side-to-Side" };
+      ui.configSummary.textContent = `${shapes[cfg.shape] || cfg.shape} • ${motions[cfg.motion] || cfg.motion} • ${cfg.speed.toFixed(1)}x`;
+    }
+
+    function saveState() {
+      const state = {
+        game: getGameConfig(),
+        gh: {
+          owner: ui.ghOwner.value.trim(),
+          repo: ui.ghRepo.value.trim(),
+          branch: ui.ghBranch.value.trim() || "main",
+          saveCreds: ui.saveCreds.checked,
+          token: ui.saveCreds.checked ? ui.ghToken.value : ""
+        }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.game) {
+          if (s.game.title) ui.title.value = s.game.title;
+          if (s.game.subtitle) ui.subtitle.value = s.game.subtitle;
+          if (s.game.shape) ui.shape.value = s.game.shape;
+          if (s.game.motion) ui.motion.value = s.game.motion;
+          if (s.game.targetColor) ui.targetColor.value = s.game.targetColor;
+          if (s.game.accentColor) ui.accentColor.value = s.game.accentColor;
+          if (s.game.bgColor) ui.bgColor.value = s.game.bgColor;
+          if (typeof s.game.showGrid === "boolean") ui.gridToggle.value = s.game.showGrid ? "on" : "off";
+          if (s.game.speed !== undefined) ui.speed.value = s.game.speed;
+          if (s.game.camDist !== undefined) ui.cam.value = s.game.camDist;
+          if (typeof s.game.buildExe === "boolean") ui.buildExe.checked = s.game.buildExe;
+          if (typeof s.game.buildApk === "boolean") ui.buildApk.checked = s.game.buildApk;
+        }
+        if (s.gh) {
+          if (s.gh.owner) ui.ghOwner.value = s.gh.owner;
+          if (s.gh.repo) ui.ghRepo.value = s.gh.repo;
+          if (s.gh.branch) ui.ghBranch.value = s.gh.branch;
+          if (typeof s.gh.saveCreds === "boolean") ui.saveCreds.checked = s.gh.saveCreds;
+          if (s.gh.token && s.gh.saveCreds) ui.ghToken.value = s.gh.token;
+        }
+      } catch (e) {
+        writeLog("Could not restore saved state: " + e.message);
+      }
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildPlayableGameHtml(cfg) {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>${esc(cfg.title)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: ${cfg.bgColor};
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #f8fafc; user-select: none;
+    }
+    canvas { display: block; touch-action: manipulation; }
+    .hud-top {
+      position: fixed; top: 14px; left: 14px; right: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px;
+      pointer-events: none; z-index: 10;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .game-title { font-size: 1rem; font-weight: 800; }
+    .game-sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+    .stats { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+    .stat { text-align: right; }
+    .stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
+    .stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1.1; }
+    .combo-pill {
+      font-size: 0.76rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      background: ${cfg.accentColor}; color: #fff;
+    }
+    .btn {
+      border: 0; border-radius: 9px; padding: 8px 12px;
+      font-weight: 700; font-size: 0.82rem; color: #fff;
+      background: ${cfg.accentColor}; cursor: pointer;
+    }
+    .hud-bottom {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      pointer-events: none; z-index: 10;
+    }
+    .toast {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px; padding: 6px 14px;
+      font-size: 0.78rem; color: #e2e8f0;
+      opacity: 0; transition: opacity 0.18s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <div class="panel">
+      <div class="game-title">${esc(cfg.title)}</div>
+      <div class="game-sub">${esc(cfg.subtitle)}</div>
+    </div>
+    <div class="panel stats">
+      <span class="combo-pill" id="comboBadge">x1</span>
+      <div class="stat">
+        <div class="stat-label">Score</div>
+        <div class="stat-num" id="scoreNum">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Best</div>
+        <div class="stat-num" id="bestNum">0</div>
+      </div>
+      <button class="btn" id="resetBtn" type="button">Reset</button>
+    </div>
+  </div>
+  <div class="hud-bottom">
+    <div class="toast" id="toast">+1 Hit!</div>
+  </div>
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
+
+    const CFG = ${JSON.stringify(cfg)};
+    let score = 0;
+    let best = Number(localStorage.getItem("gf_best_" + CFG.title) || 0);
+    let combo = 1;
+    let lastHitTime = 0;
+    let hitPulse = 0;
+
+    const scoreEl = document.getElementById("scoreNum");
+    const bestEl = document.getElementById("bestNum");
+    const comboEl = document.getElementById("comboBadge");
+    const toastEl = document.getElementById("toast");
+    bestEl.textContent = String(best);
+
+    function showToast(txt) {
+      toastEl.textContent = txt;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 650);
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      score = 0; combo = 1;
+      scoreEl.textContent = "0"; comboEl.textContent = "x1";
+      showToast("Reset!");
+    });
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(CFG.bgColor);
+    scene.fog = new THREE.FogExp2(CFG.bgColor, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, 2.0, CFG.camDist);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.0));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    keyLight.position.set(4, 7, 5);
+    scene.add(keyLight);
+
+    if (CFG.showGrid) {
+      const grid = new THREE.GridHelper(18, 18, 0x475569, 0x1e293b);
+      grid.position.y = -1.6;
+      scene.add(grid);
+    }
+
+    function createGeometry(type) {
+      if (type === "box") return new THREE.BoxGeometry(1.5, 1.5, 1.5);
+      if (type === "sphere") return new THREE.SphereGeometry(1.15, 28, 20);
+      if (type === "torus") return new THREE.TorusGeometry(0.95, 0.34, 18, 36);
+      if (type === "cone") return new THREE.ConeGeometry(1.1, 1.9, 24);
+      return new THREE.OctahedronGeometry(1.25, 0);
+    }
+
+    const baseColor = new THREE.Color(CFG.targetColor);
+    const mat = new THREE.MeshStandardMaterial({ color: baseColor.clone(), roughness: 0.28, metalness: 0.2 });
+    const target = new THREE.Mesh(createGeometry(CFG.shape), mat);
+    scene.add(target);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function handleHit(clientX, clientY) {
+      pointer.x = (clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      if (raycaster.intersectObject(target, false).length > 0) {
+        const now = performance.now();
+        combo = (now - lastHitTime < 1400) ? Math.min(combo + 1, 10) : 1;
+        lastHitTime = now;
+        const pts = combo;
+        score += pts;
+        if (score > best) {
+          best = score;
+          localStorage.setItem("gf_best_" + CFG.title, String(best));
+          bestEl.textContent = String(best);
+        }
+        hitPulse = 1.0;
+        scoreEl.textContent = String(score);
+        comboEl.textContent = "x" + combo;
+        showToast("+" + pts + (combo > 1 ? " (x" + combo + ")" : ""));
+      }
+    }
+
+    renderer.domElement.addEventListener("pointerdown", (e) => handleHit(e.clientX, e.clientY));
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const t = clock.getElapsedTime();
+      hitPulse = Math.max(0, hitPulse - dt * 3.0);
+
+      const spd = CFG.speed * (1 + hitPulse * 1.4);
+      target.rotation.x += dt * spd * 0.9;
+      target.rotation.y += dt * spd * 1.35;
+
+      if (CFG.motion === "orbit") {
+        target.position.x = Math.cos(t * spd * 0.8) * 1.4;
+        target.position.y = Math.sin(t * spd * 1.6) * 0.55 + hitPulse * 0.25;
+        target.position.z = Math.sin(t * spd * 0.8) * 0.9;
+      } else if (CFG.motion === "patrol") {
+        target.position.x = Math.sin(t * spd * 1.1) * 2.1;
+        target.position.y = Math.cos(t * spd * 2.2) * 0.25;
+        target.position.z = 0;
+      } else {
+        target.position.set(0, Math.sin(t * spd * 1.5) * 0.25, 0);
+      }
+
+      const scale = 1 + hitPulse * 0.22;
+      target.scale.set(scale, scale, scale);
+      mat.color.copy(baseColor).lerp(new THREE.Color(0xffffff), hitPulse * 0.45);
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+    }
+    animate();
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function buildExportWorkflowYaml(cfg, branch) {
+      const slug = cfg.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "game-3d";
+      const safeProduct = cfg.title.replace(/[^a-zA-Z0-9 _-]/g, "") || "Game3D";
+      const appId = `com.gameforge.${slug.replace(/-/g, "") || "app"}`;
+
+      const exeJob = cfg.buildExe
+        ? `
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build Windows EXE via Electron
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path win-build | Out-Null
+          Copy-Item game/* win-build/ -Recurse -Force
+          @'
+          {
+            "name": "${slug}",
+            "version": "1.0.0",
+            "main": "main.js",
+            "scripts": { "dist": "electron-builder --win nsis --x64" },
+            "build": {
+              "appId": "${appId}",
+              "productName": "${safeProduct}",
+              "win": { "target": "nsis" }
+            },
+            "devDependencies": {
+              "electron": "^33.0.0",
+              "electron-builder": "^25.0.0"
+            }
+          }
+          '@ | Set-Content win-build/package.json
+          @'
+          const { app, BrowserWindow } = require("electron");
+          const path = require("path");
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1080,
+              height: 720,
+              webPreferences: { nodeIntegration: false, contextIsolation: true }
+            });
+            win.loadFile(path.join(__dirname, "index.html"));
+          }
+          app.whenReady().then(createWindow);
+          '@ | Set-Content win-build/main.js
+          Push-Location win-build
+          npm install
+          npm run dist
+          Pop-Location
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe-${slug}
+          path: win-build/dist/*.exe
+`
+        : "";
+
+      const apkJob = cfg.buildApk
+        ? `
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Build Android APK via Capacitor
+        run: |
+          mkdir -p apk-build/www
+          cp -r game/* apk-build/www/
+          cd apk-build
+          cat > package.json << 'EOF'
+          {
+            "name": "${slug}-apk",
+            "version": "1.0.0",
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/android": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0"
+            }
+          }
+          EOF
+          npm install
+          npx cap init "${safeProduct}" "${appId}" --web-dir www
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-${slug}
+          path: apk-build/android/app/build/outputs/apk/debug/*.apk
+`
+        : "";
+
+      return `name: Export 3D Game (EXE & APK)
+
+on:
+  push:
+    branches:
+      - "${branch}"
+  workflow_dispatch:
+
+jobs:
+${exeJob}${apkJob}`;
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function ghFetch(path, opts = {}) {
+      const token = ui.ghToken.value.trim();
+      const headers = {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(opts.headers || {})
+      };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${GH_API}${path}`, { ...opts, headers });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`GH ${res.status}: ${txt.slice(0, 200)}`);
+      }
+      return res;
+    }
+
+    async function upsertFile(owner, repo, branch, filePath, content, message) {
+      const encoded = filePath.split("/").map(encodeURIComponent).join("/");
+      let sha;
+      try {
+        const r = await ghFetch(`/repos/${owner}/${repo}/contents/${encoded}?ref=${encodeURIComponent(branch)}`);
+        const j = await r.json();
+        if (j && j.sha) sha = j.sha;
+      } catch (e) {
+        if (!String(e.message).includes("GH 404")) throw e;
+      }
+
+      const body = { message, content: toBase64Utf8(content), branch };
+      if (sha) body.sha = sha;
+
+      await ghFetch(`/repos/${owner}/${repo}/contents/${encoded}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      writeLog(`Pushed ${filePath}`);
+    }
+
+    async function pushAndBuild() {
+      syncLabels();
+      saveState();
+      const owner = ui.ghOwner.value.trim();
+      const repo = ui.ghRepo.value.trim();
+      const branch = ui.ghBranch.value.trim() || "main";
+      const token = ui.ghToken.value.trim();
+      const cfg = getGameConfig();
+
+      if (!owner || !repo || !token) {
+        setStatus("err", "Enter GitHub Owner, Repo, and Token");
+        writeLog("Missing GitHub owner, repo, or token.");
+        return;
+      }
+      if (!cfg.buildExe && !cfg.buildApk) {
+        setStatus("err", "Pick at least one target (.exe or .apk)");
+        return;
+      }
+
+      setStatus("busy", "Pushing game & workflow...");
+      writeLog(`Pushing to ${owner}/${repo}@${branch}...`);
+
+      try {
+        await upsertFile(owner, repo, branch, "game/index.html", buildPlayableGameHtml(cfg), `feat: ${cfg.title} 3D game`);
+        await upsertFile(owner, repo, branch, ".github/workflows/export-targets.yml", buildExportWorkflowYaml(cfg, branch), "ci: export EXE & APK");
+        setStatus("busy", "Pushed! Checking Actions run...");
+        await checkRun(true);
+      } catch (e) {
+        setStatus("err", "Push failed");
+        writeLog("Push error: " + e.message);
+      }
+    }
+
+    function renderArtifacts(items) {
+      ui.artifactsList.innerHTML = "";
+      if (!items || items.length === 0) {
+        ui.artifactsList.innerHTML = `<div class="hint">No build artifacts available yet.</div>`;
+        return;
+      }
+      for (const art of items) {
+        const row = document.createElement("div");
+        row.className = "artifact-row";
+        const mb = ((art.size_in_bytes || 0) / (1024 * 1024)).toFixed(2);
+        row.innerHTML = `
+          <div>
+            <strong>${esc(art.name)}</strong>
+            <div class="hint" style="margin:0;">${mb} MB ${art.expired ? "• Expired" : "• Ready"}</div>
+          </div>
+          <button type="button" class="ok" ${art.expired ? "disabled" : ""}>Download ZIP</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => downloadArtifact(art));
+        ui.artifactsList.appendChild(row);
+      }
+    }
+
+    async function downloadArtifact(art) {
+      const owner = ui.ghOwner.value.trim();
+      const repo = ui.ghRepo.value.trim();
+      const token = ui.ghToken.value.trim();
+      if (!owner || !repo || !token) return;
+
+      writeLog(`Downloading artifact: ${art.name}...`);
+      try {
+        const res = await fetch(`${GH_API}/repos/${owner}/${repo}/actions/artifacts/${art.id}/zip`, {
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${token}`,
+            "X-GitHub-Api-Version": "2022-11-28"
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${art.name}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        fetchedIds.add(art.id);
+        writeLog(`Saved ${art.name}.zip`);
+      } catch (e) {
+        writeLog(`Download error (${art.name}): ${e.message}`);
+      }
+    }
+
+    async function checkRun(autoFetch = false) {
+      const owner = ui.ghOwner.value.trim();
+      const repo = ui.ghRepo.value.trim();
+      if (!owner || !repo) {
+        setStatus("err", "Set GitHub Owner & Repo");
+        return;
+      }
+      try {
+        const r = await ghFetch(`/repos/${owner}/${repo}/actions/runs?per_page=5`);
+        const d = await r.json();
+        const runs = d.workflow_runs || [];
+        if (!runs.length) {
+          setStatus("", "No workflow runs yet");
+          return;
+        }
+        const latest = runs[0];
+        if (latest.status !== "completed") {
+          setStatus("busy", `Run #${latest.run_number} (${latest.status})...`);
+          return;
+        }
+        const ok = latest.conclusion === "success";
+        setStatus(ok ? "ok" : "err", `Run #${latest.run_number}: ${latest.conclusion}`);
+        const ar = await ghFetch(`/repos/${owner}/${repo}/actions/runs/${latest.id}/artifacts`);
+        const ad = await ar.json();
+        const arts = ad.artifacts || [];
+        renderArtifacts(arts);
+
+        if (autoFetch && ok && arts.length) {
+          for (const item of arts) {
+            if (!item.expired && !fetchedIds.has(item.id)) {
+              await downloadArtifact(item);
+            }
+          }
+        }
+      } catch (e) {
+        setStatus("err", "Actions check failed");
+        writeLog("Actions error: " + e.message);
+      }
+    }
+
+    function toggleAutoPoll() {
+      autoPoll = !autoPoll;
+      $("btnAutoPoll").textContent = `Auto-Poll: ${autoPoll ? "ON" : "OFF"}`;
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (autoPoll) {
+        writeLog("Auto-poll enabled (every 15s).");
+        checkRun(true);
+        pollTimer = setInterval(() => checkRun(true), 15000);
+      } else {
+        writeLog("Auto-poll stopped.");
+      }
+    }
+
+    function refreshPreview() {
+      syncLabels();
+      saveState();
+      ui.preview.srcdoc = buildPlayableGameHtml(getGameConfig());
+      setStatus("ok", "Preview updated");
+    }
+
+    function exportIndexHtml() {
+      const blob = new Blob([buildPlayableGameHtml(getGameConfig())], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      writeLog("Exported standalone index.html");
+    }
+
+    function openLiveTab() {
+      const blob = new Blob([buildPlayableGameHtml(getGameConfig())], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const presets = {
+      neon: { title: "Neon Core Strike", subtitle: "Tap the moving 3D target to stack combos!", shape: "octa", motion: "orbit", targetColor: "#38bdf8", accentColor: "#3b82f6", bgColor: "#0b1120", speed: 1.6, camDist: 5.2, showGrid: "on" },
+      lava: { title: "Magma Vortex", subtitle: "Hit the molten core before your combo fades!", shape: "torus", motion: "spin", targetColor: "#fb7185", accentColor: "#e11d48", bgColor: "#180b10", speed: 2.2, camDist: 4.8, showGrid: "on" },
+      mint: { title: "Cyber Mint Drift", subtitle: "Precision taps on the drifting target!", shape: "cone", motion: "patrol", targetColor: "#34d399", accentColor: "#059669", bgColor: "#071714", speed: 1.4, camDist: 5.6, showGrid: "on" }
+    };
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const p = presets[chip.dataset.preset];
+        if (!p) return;
+        ui.title.value = p.title; ui.subtitle.value = p.subtitle;
+        ui.shape.value = p.shape; ui.motion.value = p.motion;
+        ui.targetColor.value = p.targetColor; ui.accentColor.value = p.accentColor;
+        ui.bgColor.value = p.bgColor; ui.gridToggle.value = p.showGrid;
+        ui.speed.value = p.speed; ui.cam.value = p.camDist;
+        refreshPreview();
+      });
+    });
+
+    $("btnRandomize").addEventListener("click", () => {
+      const shapes = ["octa", "box", "sphere", "torus", "cone"];
+      const motions = ["orbit", "spin", "patrol"];
+      const palettes = [
+        ["#38bdf8", "#2563eb", "#090d16"],
+        ["#f472b6", "#db2777", "#170914"],
+        ["#a3e635", "#65a30d", "#0e1508"],
+        ["#fbbf24", "#d97706", "#161107"]
+      ];
+      const pal = palettes[Math.floor(Math.random() * palettes.length)];
+      ui.shape.value = shapes[Math.floor(Math.random() * shapes.length)];
+      ui.motion.value = motions[Math.floor(Math.random() * motions.length)];
+      ui.targetColor.value = pal[0]; ui.accentColor.value = pal[1]; ui.bgColor.value = pal[2];
+      ui.speed.value = (Math.random() * 2.5 + 0.8).toFixed(1);
+      refreshPreview();
+    });
+
+    $("btnApply").addEventListener("click", refreshPreview);
+    $("btnExportHtml").addEventListener("click", exportIndexHtml);
+    $("btnOpenTab").addEventListener("click", openLiveTab);
+    $("btnPushBuild").addEventListener("click", pushAndBuild);
+    $("btnPushTab").addEventListener("click", pushAndBuild);
+    $("btnCheckRun").addEventListener("click", () => checkRun(true));
+    $("btnAutoPoll").addEventListener("click", toggleAutoPoll);
+    $("btnClearLog").addEventListener("click", () => { ui.log.textContent = ""; });
+    $("btnClearCreds").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      ui.ghToken.value = "";
+      writeLog("Cleared saved settings.");
+    });
+
+    [ui.speed, ui.cam].forEach((el) => el.addEventListener("input", syncLabels));
+    [ui.ghOwner, ui.ghRepo, ui.ghBranch, ui.ghToken, ui.buildExe, ui.buildApk, ui.saveCreds].forEach((el) => {
+      el.addEventListener("change", saveState);
+      el.addEventListener("input", saveState);
+    });
+
+    loadState();
+    refreshPreview();
+    writeLog("Ready. Host this page on Netlify/Pages, configure GitHub, and push to build EXE & APK.");
+  </script>
+</body>
+</html>
